@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Feedback AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #F4F6FF;
+    color: #222;
+    transition: 0.3s;
+}
+
+body.dark {
+    background: #151827;
+    color: white;
+}
+
+.container {
+    width: 95%;
+    max-width: 700px;
+    margin: 20px auto;
+    padding: 25px;
+}
+
+.header {
+    text-align: center;
+    position: relative;
+}
+
+.title {
+    color: #4F46E5;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.dark .subtitle {
+    color: #ccc;
+}
+
+.theme-btn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    border: none;
+    background: #E0E7FF;
+    color: #4F46E5;
+    padding: 9px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.section {
+    margin-top: 18px;
+}
+
+label.title-label {
+    display: block;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    background: white;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.dark input[type="text"],
+.dark textarea {
+    background: #24283B;
+    color: white;
+}
+
+textarea {
+    resize: none;
+    height: 100px;
+}
+
+.options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.option {
+    background: white;
+    border-radius: 10px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    border: 2px solid transparent;
+    transition: 0.2s;
+}
+
+.dark .option {
+    background: #24283B;
+}
+
+.option:hover {
+    border-color: #4F46E5;
+}
+
+.option.selected {
+    background: #E0E7FF;
+    border-color: #4F46E5;
+    color: #3730A3;
+}
+
+.progress-text {
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.progress-bg {
+    width: 100%;
+    height: 12px;
+    background: #ddd;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #4F46E5;
+    transition: 0.4s;
+}
+
+.stars {
+    text-align: center;
+}
+
+.star {
+    font-size: 38px;
+    color: #9CA3AF;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.star.active {
+    color: #F59E0B;
+}
+
+.counter {
+    text-align: right;
+    color: #777;
+    font-size: 12px;
+}
+
+.send-btn {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #4F46E5;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.send-btn:hover {
+    background: #3730A3;
+}
+
+.reset-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #E5E7EB;
+    color: #374151;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #888;
+    font-size: 12px;
+}
+
+/* RESULT */
+
+.result {
+    display: none;
+    margin-top: 25px;
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+}
+
+.dark .result {
+    background: #24283B;
+}
+
+.result h1 {
+    color: #4F46E5;
+}
+
+.advice {
+    margin-top: 15px;
+    background: #EEF2FF;
+    color: #3730A3;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.dark .advice {
+    background: #312E81;
+    color: white;
+}
+
+.details {
+    margin-top: 15px;
+    text-align: left;
+    line-height: 1.6;
+    color: #555;
+}
+
+.dark .details {
+    color: #ddd;
+}
+
+/* CONFETTI */
+
+.confetti {
+    position: fixed;
+    width: 9px;
+    height: 9px;
+    top: -10px;
+    z-index: 9999;
+    animation: fall 2.5s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:600px) {
+
+    .container {
+        padding: 15px;
+    }
+
+    .title {
+        font-size: 25px;
+        padding-top: 45px;
+    }
+
+    .theme-btn {
+        right: 5px;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .option {
+        text-align: center;
+    }
+
+    .star {
+        font-size: 34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <button class="theme-btn" onclick="toggleDark()">
+            🌙 Dark Mode
+        </button>
+
+        <div class="title">
+            💡 SMART FEEDBACK AI
+        </div>
+
+        <div class="subtitle">
+            Бағдарламалау сабағы саған қалай өтті?
+        </div>
+
+    </div>
+
+
+    <!-- NAME -->
+
+    <div class="section">
+
+        <label class="title-label">
+            👤 Атыңды жаз:
+        </label>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Мысалы: Айдана"
+        >
+
+    </div>
+
+
+    <!-- UNDERSTANDING -->
+
+    <div class="section">
+
+        <label class="title-label">
+            📚 Бүгінгі тақырыпты қаншалықты түсіндің?
+        </label>
+
+        <div class="options" id="levelOptions">
+
+            <div class="option"
+                 onclick="selectLevel(this, 1, 100)">
+                😎 Өте жақсы
+            </div>
+
+            <div class="option"
+                 onclick="selectLevel(this, 2, 75)">
+                🙂 Жақсы
+            </div>
+
+            <div class="option"
+                 onclick="selectLevel(this, 3, 50)">
+                😐 Орташа
+            </div>
+
+            <div class="option"
+                 onclick="selectLevel(this, 4, 25)">
+                😟 Қиын болды
+            </div>
+
+        </div>
+
+        <div class="progress-text" id="progressText">
+            📊 Түсіну деңгейі: 0%
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+    </div>
+
+
+    <!-- STAR -->
+
+    <div class="section">
+
+        <label class="title-label">
+            ⭐ Сабаққа өз бағаңды бер:
+        </label>
+
+        <div class="stars">
+
+            <span class="star" onclick="setRating(1)">☆</span>
+            <span class="star" onclick="setRating(2)">☆</span>
+            <span class="star" onclick="setRating(3)">☆</span>
+            <span class="star" onclick="setRating(4)">☆</span>
+            <span class="star" onclick="setRating(5)">☆</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- LIKE -->
+
+    <div class="section">
+
+        <label class="title-label">
+            ❤️ Бүгінгі сабақ саған ұнады ма?
+        </label>
+
+        <div class="options">
+
+            <div class="option"
+                 onclick="selectSingle(this,'like','😍 Өте ұнады')">
+                😍 Өте ұнады
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'like','🙂 Ұнады')">
+                🙂 Ұнады
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'like','😐 Қалыпты')">
+                😐 Қалыпты
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'like','🙁 Ұнамады')">
+                🙁 Ұнамады
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MOOD -->
+
+    <div class="section">
+
+        <label class="title-label">
+            😊 Сабақтағы көңіл-күйің қандай болды?
+        </label>
+
+        <div class="options">
+
+            <div class="option"
+                 onclick="selectSingle(this,'mood','🤩 Керемет')">
+                🤩 Керемет
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'mood','😎 Көңілді')">
+                😎 Көңілді
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'mood','🙂 Жақсы')">
+                🙂 Жақсы
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'mood','😐 Қалыпты')">
+                😐 Қалыпты
+            </div>
+
+            <div class="option"
+                 onclick="selectSingle(this,'mood','😴 Жалықтым')">
+                😴 Жалықтым
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- EXTRA -->
+
+    <div class="section">
+
+        <label class="title-label">
+            💡 Келесі сабақта не көбірек болғанын қалайсың?
+        </label>
+
+        <div class="options">
+
+            <div class="option"
+                 onclick="toggleExtra(this,'💻 Практика')">
+                💻 Практика
+            </div>
+
+            <div class="option"
+                 onclick="toggleExtra(this,'🎮 Ойындар')">
+                🎮 Ойындар
+            </div>
+
+            <div class="option"
+                 onclick="toggleExtra(this,'🧩 Қызықты тапсырма')">
+                🧩 Қызықты тапсырма
+            </div>
+
+            <div class="option"
+                 onclick="toggleExtra(this,'👥 Топтық жұмыс')">
+                👥 Топтық жұмыс
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DIFFICULTY -->
+
+    <div class="section">
+
+        <label class="title-label">
+            🔍 Саған ең қиын болған нәрсе:
+        </label>
+
+        <input
+            type="text"
+            id="difficulty"
+            placeholder="Мысалы: циклдер"
+        >
+
+    </div>
+
+
+    <!-- COMMENT -->
+
+    <div class="section">
+
+        <label class="title-label">
+            💬 Сабақ туралы бір ауыз пікір:
+        </label>
+
+        <textarea
+            id="comment"
+            maxlength="100"
+            placeholder="Пікіріңді жаз..."
+            oninput="updateCounter()"
+        ></textarea>
+
+        <div class="counter" id="counter">
+            0 / 100
+        </div>
+
+    </div>
+
+
+    <!-- SUGGESTION -->
+
+    <div class="section">
+
+        <label class="title-label">
+            🗣️ Мұғалімге қандай ұсынысың бар?
+        </label>
+
+        <input
+            type="text"
+            id="suggestion"
+            placeholder="Ұсынысыңды жаз..."
+        >
+
+    </div>
+
+
+    <!-- BUTTONS -->
+
+    <button class="send-btn" onclick="sendFeedback()">
+        🚀 Кері байланысты жіберу
+    </button>
+
+    <button class="reset-btn" onclick="resetForm()">
+        🔄 Тазарту
+    </button>
+
+
+    <!-- RESULT -->
+
+    <div class="result" id="result">
+
+        <h1 id="resultTitle"></h1>
+
+        <h3 id="resultName"></h3>
+
+        <div
+            id="resultStars"
+            style="font-size:30px;color:#F59E0B"
+        ></div>
+
+        <p id="resultLike"></p>
+
+        <p id="resultMood"></p>
+
+        <hr>
+
+        <h3 style="color:#4F46E5">
+            🤖 AI талдауы
+        </h3>
+
+        <p id="analysis"></p>
+
+        <div class="advice" id="advice"></div>
+
+        <div class="details" id="details"></div>
+
+    </div>
+
+
+    <div class="footer">
+        ✨ Smart Feedback AI • Оқушы пікірін ақылды талдау жүйесі
+    </div>
+
+</div>
+
+
+<script>
+
+let selectedLevel = 0;
+let levelPercent = 0;
+
+let rating = 0;
+
+let like = "";
+let mood = "";
+
+let extras = [];
+
+
+// ======================================================
+// DARK MODE
+// ======================================================
+
+function toggleDark() {
+
+    document.body.classList.toggle("dark");
+
+    const button = document.querySelector(".theme-btn");
+
+    if(document.body.classList.contains("dark")) {
+        button.innerText = "☀️ Light Mode";
+    } else {
+        button.innerText = "🌙 Dark Mode";
+    }
+}
+
+
+// ======================================================
+// LEVEL
+// ======================================================
+
+function selectLevel(element, value, percent) {
+
+    document.querySelectorAll("#levelOptions .option")
+        .forEach(item => {
+            item.classList.remove("selected");
+        });
+
+    element.classList.add("selected");
+
+    selectedLevel = value;
+    levelPercent = percent;
+
+    document.getElementById("progressBar")
+        .style.width = percent + "%";
+
+    document.getElementById("progressText")
+        .innerText =
+        "📊 Түсіну деңгейі: " + percent + "%";
+}
+
+
+// ======================================================
+// RATING
+// ======================================================
+
+function setRating(value) {
+
+    rating = value;
+
+    const stars = document.querySelectorAll(".star");
+
+    stars.forEach((star,index) => {
+
+        if(index < value) {
+
+            star.innerText = "★";
+            star.classList.add("active");
+
+        } else {
+
+            star.innerText = "☆";
+            star.classList.remove("active");
+
+        }
+
+    });
+}
+
+
+// ======================================================
+// SINGLE OPTIONS
+// ======================================================
+
+function selectSingle(element, type, value) {
+
+    const parent = element.parentElement;
+
+    parent.querySelectorAll(".option")
+        .forEach(item => {
+            item.classList.remove("selected");
+        });
+
+    element.classList.add("selected");
+
+    if(type === "like") {
+        like = value;
+    }
+
+    if(type === "mood") {
+        mood = value;
+    }
+}
+
+
+// ======================================================
+// EXTRA
+// ======================================================
+
+function toggleExtra(element, value) {
+
+    element.classList.toggle("selected");
+
+    if(extras.includes(value)) {
+
+        extras = extras.filter(item => item !== value);
+
+    } else {
+
+        extras.push(value);
+
+    }
+}
+
+
+// ======================================================
+// COUNTER
+// ======================================================
+
+function updateCounter() {
+
+    const text =
+        document.getElementById("comment").value;
+
+    document.getElementById("counter")
+        .innerText =
+        text.length + " / 100";
+}
+
+
+// ======================================================
+// AI ANALYSIS
+// ======================================================
+
+function getAIAnalysis() {
+
+    if(selectedLevel === 1) {
+
+        return {
+            title: "🔥 Керемет!",
+            analysis:
+                "Сен тақырыпты өте жақсы меңгергенсің! Келесі сабақта күрделірек тапсырмаларды орындап көруге болады.",
+            advice:
+                "🚀 Кеңес: өзіңе шағын Python жобасын жасап көр!"
+        };
+
+    }
+
+    if(selectedLevel === 2) {
+
+        return {
+            title: "👍 Жақсы нәтиже!",
+            analysis:
+                "Тақырыпты жақсы түсінгенсің. Білімді бекіту үшін бірнеше практикалық тапсырма орындаған дұрыс.",
+            advice:
+                "💡 Кеңес: бүгінгі тақырып бойынша 2-3 практикалық есеп шығарып көр."
+        };
+
+    }
+
+    if(selectedLevel === 3) {
+
+        return {
+            title: "💪 Тағы да тырысып көр!",
+            analysis:
+                "Тақырыптың негізгі бөлігін түсінгенсің, бірақ кейбір жерлерді қайталау қажет.",
+            advice:
+                "📖 Кеңес: теорияны қайта қарап, қарапайым мысалдардан баста."
+        };
+
+    }
+
+    return {
+        title: "🌱 Уайымдама!",
+        analysis:
+            "Бұл тақырып әзірге қиын болып тұр. Қайта түсіндіру және қарапайым мысалдармен жұмыс жасау ұсынылады.",
+        advice:
+            "🤝 Кеңес: мұғалімнен немесе сыныптасыңнан көмек сұрап көр."
+    };
+}
+
+
+// ======================================================
+// CONFETTI
+// ======================================================
+
+function confetti() {
+
+    const colors = [
+        "#EF4444",
+        "#F59E0B",
+        "#10B981",
+        "#3B82F6",
+        "#8B5CF6",
+        "#EC4899"
+    ];
+
+    for(let i = 0; i < 100; i++) {
+
+        const piece =
+            document.createElement("div");
+
+        piece.className = "confetti";
+
+        piece.style.left =
+            Math.random() * 100 + "vw";
+
+        piece.style.background =
+            colors[Math.floor(
+                Math.random() * colors.length
+            )];
+
+        piece.style.animationDelay =
+            Math.random() * 1.5 + "s";
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+            piece.remove();
+        }, 3000);
+    }
+}
+
+
+// ======================================================
+// SEND FEEDBACK
+// ======================================================
+
+function sendFeedback() {
+
+    const name =
+        document.getElementById("name").value.trim();
+
+    const difficulty =
+        document.getElementById("difficulty")
+        .value.trim();
+
+    const comment =
+        document.getElementById("comment")
+        .value.trim();
+
+    const suggestion =
+        document.getElementById("suggestion")
+        .value.trim();
+
+
+    // VALIDATION
+
+    if(name === "") {
+
+        alert("👤 Атыңды енгіз!");
+
+        return;
+    }
+
+    if(selectedLevel === 0) {
+
+        alert("📚 Түсіну деңгейіңді таңда!");
+
+        return;
+    }
+
+    if(rating === 0) {
+
+        alert("⭐ Сабаққа баға бер!");
+
+        return;
+    }
+
+    if(like === "") {
+
+        alert("❤️ Сабақ ұнағанын таңда!");
+
+        return;
+    }
+
+    if(mood === "") {
+
+        alert("😊 Көңіл-күйіңді таңда!");
+
+        return;
+    }
+
+
+    let difficultText =
+        difficulty || "Нақты қиындық көрсетілмеген.";
+
+    let opinionText =
+        comment || "Пікір қалдырылмаған.";
+
+    let suggestionText =
+        suggestion || "Ұсыныс қалдырылмаған.";
+
+    let extraText =
+        extras.length > 0
+        ? extras.join(", ")
+        : "Ұсыныс таңдалмаған.";
+
+
+    const ai =
+        getAIAnalysis();
+
+
+    // RESULT
+
+    document.getElementById("result")
+        .style.display = "block";
+
+    document.getElementById("resultTitle")
+        .innerText = ai.title;
+
+    document.getElementById("resultName")
+        .innerText = "👤 " + name;
+
+    document.getElementById("resultStars")
+        .innerText =
+        "★".repeat(rating) +
+        "☆".repeat(5 - rating);
+
+    document.getElementById("resultLike")
+        .innerText =
+        "❤️ Сабақ ұнауы: " + like;
+
+    document.getElementById("resultMood")
+        .innerText =
+        "😊 Көңіл-күй: " + mood;
+
+    document.getElementById("analysis")
+        .innerText = ai.analysis;
+
+    document.getElementById("advice")
+        .innerText = ai.advice;
+
+    document.getElementById("details")
+        .innerHTML =
+
+        "💡 <b>Келесі сабақта:</b> " +
+        extraText +
+
+        "<br><br>🔍 <b>Қиын болғаны:</b> " +
+        difficultText +
+
+        "<br><br>💬 <b>Пікірің:</b> " +
+        opinionText +
+
+        "<br><br>🗣️ <b>Мұғалімге ұсыныс:</b> " +
+        suggestionText;
+
+
+    // CONFETTI
+
+    if(selectedLevel === 1) {
+        confetti();
+    }
+
+
+    // SCROLL
+
+    document.getElementById("result")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
+}
+
+
+// ======================================================
+// RESET
+// ======================================================
+
+function resetForm() {
+
+    document.getElementById("name").value = "";
+
+    document.getElementById("difficulty").value = "";
+
+    document.getElementById("comment").value = "";
+
+    document.getElementById("suggestion").value = "";
+
+    selectedLevel = 0;
+    levelPercent = 0;
+
+    rating = 0;
+
+    like = "";
+    mood = "";
+
+    extras = [];
+
+
+    document.querySelectorAll(".option")
+        .forEach(item => {
+            item.classList.remove("selected");
+        });
+
+
+    document.querySelectorAll(".star")
+        .forEach(star => {
+
+            star.innerText = "☆";
+
+            star.classList.remove("active");
+
+        });
+
+
+    document.getElementById("progressBar")
+        .style.width = "0%";
+
+    document.getElementById("progressText")
+        .innerText =
+        "📊 Түсіну деңгейі: 0%";
+
+    document.getElementById("counter")
+        .innerText = "0 / 100";
+
+    document.getElementById("result")
+        .style.display = "none";
+}
+
+</script>
+
+</body>
+</html>
+
+
